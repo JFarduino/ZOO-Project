@@ -26,6 +26,7 @@ html_theme = 'sphinx_rtd_theme'
 html_theme_path = ['_themes']
 modindex_common_prefix = ['sphinx.']
 html_static_path = ['_static']
+html_last_updated_fmt = '%Y-%m-%d'
 html_sidebars = {'index': ['indexsidebar.html', 'searchbox.html']}
 #html_additional_pages = {'index': 'index.html'}
 html_use_opensearch = 'http://sphinx-doc.org'

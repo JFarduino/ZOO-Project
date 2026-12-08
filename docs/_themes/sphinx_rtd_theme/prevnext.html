@@ -1,0 +1,16 @@
+{%- if next or prev %}
+<nav class="zd-prevnext" aria-label="Previous and next page">
+  {%- if prev %}
+  <a class="zd-prev" href="{{ prev.link|e }}" rel="prev">
+    <span class="zd-pn-label">Previous</span>
+    <strong><span aria-hidden="true">&larr; </span>{{ prev.title|striptags|e }}</strong>
+  </a>
+  {%- endif %}
+  {%- if next %}
+  <a class="zd-next" href="{{ next.link|e }}" rel="next">
+    <span class="zd-pn-label">Next</span>
+    <strong>{{ next.title|striptags|e }}<span aria-hidden="true"> &rarr;</span></strong>
+  </a>
+  {%- endif %}
+</nav>
+{%- endif %}

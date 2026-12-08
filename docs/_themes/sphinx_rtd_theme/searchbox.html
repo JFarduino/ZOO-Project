@@ -1,9 +1,11 @@
 {%- if builder != 'singlehtml' %}
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="{{ pathto('search') }}" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
-  </form>
-</div>
+<form id="rtd-search-form" class="zd-search" role="search" action="{{ pathto('search') }}" method="get">
+  <label class="zd-search-field">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <span class="zd-sr">Search the documentation</span>
+    <input type="search" name="q" placeholder="Search the documentation" autocomplete="off" />
+  </label>
+  <input type="hidden" name="check_keywords" value="yes" />
+  <input type="hidden" name="area" value="default" />
+</form>
 {%- endif %}

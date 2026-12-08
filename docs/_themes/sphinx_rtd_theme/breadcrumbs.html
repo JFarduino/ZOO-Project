@@ -1,13 +1,23 @@
-<div role="navigation" aria-label="breadcrumbs navigation">
-  <ul class="wy-breadcrumbs">
-    <li><a href="{{pathto(master_doc) }}"> Documentation</a> &#8725; &#160;</li>
-      {% for doc in parents %}
-          <li><a href="{{ doc.link|e }}">{{ doc.title }}</a> &#8725; &#160;</li>
-      {% endfor %}
-    <li>{{ title }}</li>
-      <li class="wy-breadcrumbs-aside">
-       $Date$
-      </li>
-  </ul>
-  <hr/>
+<div class="zd-crumbs">
+  <div class="zd-crumbs-in">
+    <nav aria-label="Breadcrumb">
+      <ol class="zd-crumbs-list">
+        {%- if pagename != master_doc %}
+        <li><a href="{{ pathto(master_doc) }}">Documentation</a></li>
+        {%- for doc in parents %}
+        <li><a href="{{ doc.link|e }}">{{ doc.title }}</a></li>
+        {%- endfor %}
+        {%- endif %}
+        <li><span aria-current="page">{{ title|striptags|e }}</span></li>
+      </ol>
+    </nav>
+    {%- if pagename and page_source_suffix %}
+    <div class="zd-crumbs-actions">
+      <a href="{{ theme_repository_url }}/edit/{{ theme_repository_branch }}/{{ theme_docs_path }}/{{ pagename }}{{ page_source_suffix }}">Edit this page</a>
+      {%- if show_source and has_source and sourcename %}
+      <a href="{{ pathto('_sources/' + sourcename, true)|e }}" rel="nofollow">View source</a>
+      {%- endif %}
+    </div>
+    {%- endif %}
+  </div>
 </div>
