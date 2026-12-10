@@ -4,7 +4,8 @@
  *  - moves the "Version / Last updated" line under the page title;
  *  - adds a header bar with a Copy button to each code block;
  *  - opens the documentation tree from the Menu button on small screens;
- *  - keeps "On this page" open on wide screens and marks the current section.
+ *  - lists the sections of the current page under its entry in the tree
+ *    and marks the section being read.
  */
 (function () {
   'use strict';
@@ -131,6 +132,67 @@
 
   var menuButton = document.querySelector('.zd-menu-btn');
   var nav = document.getElementById('zd-nav');
+
+  /* ---------- Sections of the current page, inside the tree ---------- */
+
+  /* Every link of a list points into the current page. */
+  function onlyAnchors(list) {
+    var links = list.querySelectorAll('a');
+    for (var i = 0; i < links.length; i++) {
+      if ((links[i].getAttribute('href') || '').charAt(0) !== '#') { return false; }
+    }
+    return links.length > 0;
+  }
+
+  /* The tree entry under which a page that is not in the tree belongs:
+     the deepest open entry, else the index page of the same folder. */
+  function parentEntry() {
+    var open = nav.querySelectorAll('li.current');
+    if (open.length) { return open[open.length - 1]; }
+    var index = new URL('index.html', window.location.href).href;
+    var links = nav.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].href.split('#')[0] === index) { return links[i].parentElement; }
+    }
+    return null;
+  }
+
+  var pageToc = nav && nav.querySelector('.zd-pagetoc');
+  var sections = pageToc && pageToc.querySelector(':scope > ul > li > ul');
+  if (sections) {
+    sections.classList.add('zd-pagesections');
+    var currentLink = nav.querySelector('a.current');
+    if (currentLink) {
+      var entry = currentLink.parentElement;
+      var children = entry.querySelector(':scope > ul');
+      if (!children) {
+        entry.appendChild(sections);
+      } else if (onlyAnchors(children)) {
+        children.replaceWith(sections);   /* the tree shows one level only */
+      }
+    } else {
+      /* The page is not in the tree: add it, with its sections, under its parent. */
+      var title = pageToc.querySelector(':scope > ul > li > a');
+      var item = document.createElement('li');
+      item.className = 'current';
+      var link = document.createElement('a');
+      link.className = 'current reference internal';
+      link.href = '#';
+      link.textContent = title ? title.textContent : document.title;
+      item.appendChild(link);
+      item.appendChild(sections);
+      var parent = parentEntry();
+      var list = parent && parent.querySelector(':scope > ul');
+      if (parent && !list) {
+        list = document.createElement('ul');
+        parent.appendChild(list);
+      }
+      list = list || nav.querySelector(':scope > ul');
+      if (list) { list.appendChild(item); }
+    }
+    pageToc.remove();
+  }
+
   if (menuButton && nav) {
     var setMenu = function (open) {
       nav.classList.toggle('is-open', open);
@@ -153,26 +215,13 @@
     }
   }
 
-  /* ---------- On this page ---------- */
+  /* ---------- Section being read ---------- */
 
-  var onPage = document.querySelector('.zd-onpage');
-  if (onPage) {
-    var wide = window.matchMedia('(min-width: 1200px)');
-    var summary = onPage.querySelector('summary');
-    var syncOnPage = function () {
-      onPage.open = wide.matches;
-      summary.tabIndex = wide.matches ? -1 : 0;
-    };
-    syncOnPage();
-    if (wide.addEventListener) { wide.addEventListener('change', syncOnPage); }
-    else if (wide.addListener) { wide.addListener(syncOnPage); }
-    summary.addEventListener('click', function (event) {
-      if (wide.matches) { event.preventDefault(); }
-    });
-
-    /* Mark the section currently read. */
-    var links = Array.prototype.slice.call(onPage.querySelectorAll('.zd-toc a[href^="#"]'))
-      .filter(function (link) { return link.getAttribute('href').length > 1; });
+  var pageSections = nav && nav.querySelector('.zd-pagesections');
+  if (pageSections) {
+    /* The two levels shown in the tree. */
+    var links = Array.prototype.slice.call(pageSections.querySelectorAll(':scope > li > a, :scope > li > ul > li > a'))
+      .filter(function (link) { return /^#./.test(link.getAttribute('href') || ''); });
     var targets = links.map(function (link) {
       var id = decodeURIComponent(link.getAttribute('href').slice(1));
       var section = document.getElementById(id);
@@ -186,11 +235,25 @@
       for (var i = 0; i < targets.length; i++) {
         if (targets[i] && targets[i].getBoundingClientRect().top <= 120) { index = i; }
       }
+      /* At the bottom of the page a short last section never reaches the top. */
+      var root = document.documentElement;
+      if (index >= 0 && window.innerHeight + window.scrollY >= root.scrollHeight - 2) {
+        for (var j = targets.length - 1; j > index; j--) {
+          if (targets[j] && targets[j].getBoundingClientRect().top < window.innerHeight) { index = j; break; }
+        }
+      }
       var link = index >= 0 ? links[index] : null;
       if (link !== active) {
         if (active) { active.classList.remove('is-active'); active.removeAttribute('aria-current'); }
         if (link) { link.classList.add('is-active'); link.setAttribute('aria-current', 'location'); }
         active = link;
+        /* Wide screens: keep it visible inside the sticky tree. */
+        if (link && nav.scrollHeight > nav.clientHeight) {
+          var top = link.offsetTop;
+          if (top < nav.scrollTop || top + link.offsetHeight > nav.scrollTop + nav.clientHeight) {
+            nav.scrollTop = Math.max(0, top - nav.clientHeight / 3);
+          }
+        }
       }
     };
     if (links.length) {

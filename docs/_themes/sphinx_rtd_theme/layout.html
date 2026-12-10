@@ -133,36 +133,26 @@
 
   <div class="zd-shell">
 
-    {# LEFT: documentation tree, only the current branch is expanded #}
+    {# LEFT: documentation tree, only the current branch is expanded.
+       The sections of the current page are rendered after the tree;
+       zoo-savanna.js moves them under the current page in the tree. #}
     <nav id="zd-nav" class="zd-nav" aria-label="Documentation">
       {% block menu %}
         {% set toctree = toctree(maxdepth=2, collapse=True, includehidden=False) %}
         {% if toctree %}
             {{ toctree }}
+            {% if display_toc %}
+            <div class="zd-pagetoc">
+              <p class="caption">On this page</p>
+              {{ toc }}
+            </div>
+            {% endif %}
         {% else %}
             <!-- Local TOC -->
             <div class="local-toc">{{ toc }}</div>
         {% endif %}
       {% endblock %}
     </nav>
-
-    {# RIGHT: sections of the current page and a contribution card #}
-    {% if display_toc or has_page_source %}
-    <aside class="zd-aside" aria-label="On this page">
-      {% if display_toc %}
-      <details class="zd-onpage">
-        <summary>On this page</summary>
-        <div class="zd-toc">{{ toc }}</div>
-      </details>
-      {% endif %}
-      {% if has_page_source %}
-      <div class="zd-card">
-        <p class="zd-card-title">Improve this page</p>
-        <p>Spotted a mistake or a gap? <a href="{{ theme_repository_url }}/edit/{{ theme_repository_branch }}/{{ theme_docs_path }}/{{ pagename }}{{ page_source_suffix }}">Edit it on GitHub</a> or <a href="{{ theme_repository_url }}/issues">report an issue</a>.</p>
-      </div>
-      {% endif %}
-    </aside>
-    {% endif %}
 
     {# CENTRE: page content #}
     <div id="zd-main" class="zd-main" tabindex="-1">

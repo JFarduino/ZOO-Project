@@ -2,14 +2,14 @@
 <nav class="zd-prevnext" aria-label="Previous and next page">
   {%- if prev %}
   <a class="zd-prev" href="{{ prev.link|e }}" rel="prev">
-    <span class="zd-pn-label">Previous</span>
-    <strong><span aria-hidden="true">&larr; </span>{{ prev.title|striptags|e }}</strong>
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+    <span><span class="zd-sr">Previous: </span>{{ prev.title|striptags|e }}</span>
   </a>
   {%- endif %}
   {%- if next %}
   <a class="zd-next" href="{{ next.link|e }}" rel="next">
-    <span class="zd-pn-label">Next</span>
-    <strong>{{ next.title|striptags|e }}<span aria-hidden="true"> &rarr;</span></strong>
+    <span><span class="zd-sr">Next: </span>{{ next.title|striptags|e }}</span>
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
   </a>
   {%- endif %}
 </nav>

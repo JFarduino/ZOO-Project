@@ -260,27 +260,24 @@ html { overflow-x: visible; }
   margin-left: auto;
 }
 
-/* ---------- Three-column shell ---------- */
+/* ---------- Two-column shell: documentation tree and page ---------- */
 
 .zd-shell {
   max-width: var(--zd-max);
   margin: 0 auto;
   padding: 0 var(--zd-gutter);
   display: grid;
-  grid-template-columns: minmax(200px, 250px) minmax(0, 780px) minmax(180px, 230px);
-  grid-template-areas: "nav main aside";
-  justify-content: space-between;
-  column-gap: 48px;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  grid-template-areas: "nav main";
+  column-gap: 56px;
   align-items: start;
   box-sizing: border-box;
 }
 
 .zd-nav { grid-area: nav; }
 .zd-main { grid-area: main; }
-.zd-aside { grid-area: aside; }
 
-.zd-nav,
-.zd-aside {
+.zd-nav {
   position: sticky;
   top: 0;
   max-height: 100vh;
@@ -340,54 +337,18 @@ html { overflow-x: visible; }
   color: var(--zoo-taupe-800);
 }
 
-/* Right column: on this page + contribution card */
-
-.zd-aside {
-  padding: 40px 0;
-  font-size: 14px;
-  line-height: 1.45;
-}
-.zd-onpage { margin: 0 0 24px; }
-.zd-onpage summary {
-  margin: 0 0 10px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--zoo-taupe-800);
-  list-style: none;
-}
-.zd-onpage summary::-webkit-details-marker { display: none; }
-.zd-toc ul {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.zd-toc li { margin: 0; list-style: none; }
-.zd-body .zd-toc > ul > li > a { display: none; }   /* the page title itself */
-.zd-toc > ul > li > ul ul { margin-top: 8px; padding-left: 12px; }
-.zd-toc > ul > li > ul ul ul { display: none; }   /* keep two levels */
-.zd-body .zd-toc a {
-  display: block;
-  color: var(--zoo-taupe-800);
-  text-decoration: none;
-}
-.zd-body .zd-toc a:hover { color: var(--zoo-brown-900); text-decoration: underline; text-underline-offset: 3px; }
-.zd-body .zd-toc a.is-active { color: var(--zoo-brown-700); font-weight: 700; }
-
-.zd-card {
-  padding: 14px 16px;
-  border-radius: var(--zd-radius);
-  background: var(--zoo-cream-50);
-  color: var(--zoo-taupe-800);
-}
-.zd-body .zd-card p { margin: 0; }
-.zd-body .zd-card .zd-card-title {
-  margin: 0 0 6px;
-  font-weight: 700;
+/* Sections of the current page. zoo-savanna.js moves them under the
+   current page in the tree; without JavaScript they stay at the bottom
+   of the tree, under an "On this page" caption. */
+.zd-js .zd-pagetoc { display: none; }
+.zd-body .zd-pagetoc > ul > li > a { display: none; }   /* the page title itself */
+.zd-pagetoc > ul > li > ul ul ul,
+.zd-nav .zd-pagesections ul ul { display: none; }        /* keep two levels */
+.zd-body .zd-nav .zd-pagesections a { font-size: 14px; }
+.zd-body .zd-nav a.is-active {
   color: var(--zoo-brown-900);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--zoo-orange-400);
 }
 
 /* ---------- Main column ---------- */
@@ -398,7 +359,7 @@ html { overflow-x: visible; }
   outline: none;
 }
 .zd-main .rst-content {
-  max-width: 780px;
+  max-width: 900px;
   overflow-wrap: break-word;   /* long URLs and paths must not widen the page */
 }
 
@@ -706,31 +667,47 @@ html { overflow-x: visible; }
 
 /* ---------- Previous / next ---------- */
 
+/* One thin cream bar: previous page on the left, next page on the right. */
 .zd-prevnext {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
   margin-top: 48px;
+  padding: 4px;
+  border: 1px solid var(--zoo-sand-100);
+  border-radius: var(--zd-radius);
+  background: var(--zoo-cream-50);
 }
 .zd-body .zd-prevnext a {
-  flex: 1 1 240px;
-  padding: 16px 20px;
-  border: 1px solid var(--zoo-sand-200);
-  border-radius: var(--zd-radius);
-  color: var(--zd-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--zoo-brown-700);
   text-decoration: none;
 }
 .zd-body .zd-prevnext a:hover {
-  border-color: var(--zoo-brown-700);
-  background: var(--zoo-cream-50);
+  background: var(--zoo-yellow-100);
+  color: var(--zoo-brown-900);
 }
-.zd-prevnext .zd-next { text-align: right; }
-.zd-pn-label {
-  display: block;
-  font-size: 13px;
-  color: var(--zoo-taupe-800);
+.zd-body .zd-prevnext a:focus-visible {
+  outline-offset: 0;
+  border-radius: 7px;
 }
-.zd-prevnext strong { color: var(--zoo-brown-700); }
+.zd-prevnext svg { flex: none; }
+.zd-prevnext .zd-next {
+  margin-left: auto;
+  justify-content: flex-end;
+  text-align: right;
+}
 
 /* ---------- Footer ---------- */
 
@@ -771,52 +748,12 @@ html { overflow-x: visible; }
 
 /* ---------- Responsive ---------- */
 
-/* Medium screens: the "On this page" list folds above the content. */
+/* Medium screens: a narrower tree. */
 @media (max-width: 1199px) {
   .zd-shell {
     grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
-    grid-template-areas:
-      "nav aside"
-      "nav main";
     column-gap: 40px;
   }
-  .zd-aside {
-    position: static;
-    max-height: none;
-    overflow: visible;
-    padding: 24px 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 12px 16px;
-  }
-  .zd-main { padding-top: 24px; }
-  .zd-onpage {
-    flex: 1 1 280px;
-    margin: 0;
-    padding: 10px 14px;
-    border: 1px solid var(--zoo-sand-200);
-    border-radius: var(--zd-radius);
-  }
-  .zd-onpage summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 0;
-    min-height: 28px;
-    cursor: pointer;
-  }
-  .zd-onpage summary::after {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: rotate(45deg) translate(-2px, -2px);
-  }
-  .zd-onpage[open] summary { margin-bottom: 10px; }
-  .zd-onpage[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
-  .zd-card { flex: 1 1 240px; }
 }
 
 /* Small screens: one column, the documentation tree opens from the Menu button. */
@@ -834,7 +771,6 @@ html { overflow-x: visible; }
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "nav"
-      "aside"
       "main";
   }
   .zd-nav {
@@ -852,7 +788,6 @@ html { overflow-x: visible; }
   .zd-body .zd-main .document h1 + .zd-meta + p { font-size: 17px; }
 
   .zd-crumbs-actions { margin-left: 0; }
-  .zd-prevnext .zd-next { text-align: left; }
 }
 
 /* Phones: brand and Menu on the first row, version and links on the second. */
@@ -860,6 +795,14 @@ html { overflow-x: visible; }
   .zd-js .zd-menu-btn { order: 2; margin-left: auto; }
   .zd-body .zd-version { order: 3; }
   .zd-ext { order: 4; }
+
+  /* Previous and next stack in the same bar, split by a thin line. */
+  .zd-prevnext { flex-direction: column; gap: 0; }
+  .zd-prevnext .zd-next { margin-left: 0; }
+  .zd-prevnext .zd-prev + .zd-next {
+    border-top: 1px solid var(--zoo-sand-100);
+    border-radius: 0 0 7px 7px;
+  }
 }
 
 @media (max-width: 420px) {
@@ -870,7 +813,6 @@ html { overflow-x: visible; }
   .zd-header,
   .zd-crumbs,
   .zd-nav,
-  .zd-aside,
   .zd-prevnext,
   .zd-copy { display: none !important; }
   .zd-shell { display: block; padding: 0; }
